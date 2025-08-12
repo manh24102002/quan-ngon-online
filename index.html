@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quán Ngon Online - Đặt món ăn trực tuyến</title>
+    <style>
+        /* ===== CSS RESET & BASE STYLES ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f8f8;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* ===== HEADER STYLES ===== */
+        header {
+            background: linear-gradient(135deg, #ff8a00, #ff5e00);
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo::before {
+            content: "🍜";
+            font-size: 2rem;
+        }
+        
+        /* ===== NAVIGATION STYLES ===== */
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .menu {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-content {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 180px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 100;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .dropdown-content a {
+            color: #333;
+            display: block;
+            padding: 10px 15px;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #f0f0f0;
+        }
+        
+        /* ===== CART & AUTH BUTTONS ===== */
+        .cart-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .cart-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .cart-count {
+            background: #ff4757;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+        
+        .auth-btn {
+            background: #0066cc;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .auth-btn.logout {
+            background: #ff4757;
+        }
+        
+        .auth-btn:hover {
+            background: #0052a3;
+        }
+        
+        .auth-btn.logout:hover {
+            background: #e84141;
+        }
+        
+        /* ===== MAIN CONTENT STYLES ===== */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+        
+        .section-title {
+            margin-bottom: 20px;
+            color: #333;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #ff8a00, #ff5e00);
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .menu-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .item-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .item-details {
+            padding: 15px;
+        }
+        
+        .item-name {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .item-price {
+            font-weight: bold;
+            color: #ff5e00;
+            font-size: 1.1rem;
+        }
+        
+        .item-actions {
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .add-btn {
+            background: linear-gradient(135deg, #ff8a00, #ff5e00);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        
+        .add-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            background: #ff8a00;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .quantity-btn:hover {
+            background: #ff5e00;
+        }
+        
+        /* ===== MODAL STYLES ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        /* ===== CART ITEM STYLES ===== */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .cart-item-info {
+            flex: 1;
+        }
+        
+        .cart-item-name {
+            font-weight: 600;
+        }
+        
+        .cart-item-price {
+            color: #ff5e00;
+            font-weight: 600;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cart-total {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #eee;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 12px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .checkout-btn:hover {
+            opacity: 0.9;
+        }
+        
+        /* ===== LOGIN FORM STYLES ===== */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #ff8a00;
+        }
+        
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff8a00, #ff5e00);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .login-btn:hover {
+            opacity: 0.9;
+        }
+        
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+        
+        .toast {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s, fadeOut 0.3s 2.7s forwards;
+        }
+        
+        .toast.error {
+            background: #ff4757;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100%); }
+        }
+        
+        /* ===== LOGOUT OVERLAY ===== */
+        .logout-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .logout-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 138, 0, 0.2);
+            border-radius: 50%;
+            border-top-color: #ff8a00;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        .logout-message {
+            font-size: 1.2rem;
+            color: #ff5e00;
+            font-weight: 600;
+            animation: fadeInOut 2s infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .main-nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .menu {
+                display: none;
+            }
+            
+            .dropdown-content {
+                right: 0;
+                left: auto;
+            }
+        }
+        
+        /* SweetAlert2 custom styles */
+        .swal2-popup {
+            border-radius: 12px !important;
+        }
+        
+        .swal2-title {
+            color: #ff5e00 !important;
+        }
+        
+        .swal2-confirm {
+            background-color: #ff5e00 !important;
+        }
+        
+        .btn-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Logout Overlay -->
+    <div class="logout-overlay" id="logoutOverlay">
+        <div class="spinner"></div>
+        <div class="logout-message">Đang đăng xuất...</div>
+    </div>
+
+    <!-- Header Section -->
+    <header>
+        <div class="header-container">
+            <div class="logo">Quán Ngon Online</div>
+            
+            <nav class="main-nav">
+                <div class="menu">
+                    <a href="#home">Trang chủ</a>
+                    <div class="dropdown">
+                        <a href="#">Thực đơn ▾</a>
+                        <div class="dropdown-content">
+                            <a href="#mon-chinh">Món chính</a>
+                            <a href="#trang-mieng">Tráng miệng</a>
+                            <a href="#do-uong">Đồ uống</a>
+                        </div>
+                    </div>
+                    <a href="#khuyen-mai">Khuyến mãi</a>
+                    <a href="#lien-he">Liên hệ</a>
+                    <a href="#ve-chung-toi">Về chúng tôi</a>
+                    <a href="orders.html" id="open-orders">Đơn hàng của tôi</a>
+                </div>
+                
+                <div class="cart-btn" id="cart-btn">
+                    🛒 Giỏ hàng
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+                
+                <button class="auth-btn" id="auth-btn">
+                    👤 Đăng nhập
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <section id="home">
+            <h2 class="section-title">Món chính</h2>
+            
+            <div class="menu-grid">
+                <!-- Item 1 -->
+                <div class="menu-item" data-id="1" data-name="Phở Bò" data-price="50000">
+                    <img src="https://via.placeholder.com/300x180?text=Phở+Bò" alt="Phở Bò" class="item-image">
+                    <div class="item-details">
+                        <h3 class="item-name">Phở Bò</h3>
+                        <div class="item-price">50,000₫</div>
+                        <div class="item-actions">
+                            <div class="quantity-control" style="display: none;">
+                                <button class="quantity-btn minus">-</button>
+                                <span class="quantity">1</span>
+                                <button class="quantity-btn plus">+</button>
+                            </div>
+                            <button class="add-btn">Thêm vào giỏ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Item 2 -->
+                <div class="menu-item" data-id="2" data-name="Bún Chả" data-price="45000">
+                    <img src="https://via.placeholder.com/300x180?text=Bún+Chả" alt="Bún Chả" class="item-image">
+                    <div class="item-details">
+                        <h3 class="item-name">Bún Chả</h3>
+                        <div class="item-price">45,000₫</div>
+                        <div class="item-actions">
+                            <div class="quantity-control" style="display: none;">
+                                <button class="quantity-btn minus">-</button>
+                                <span class="quantity">1</span>
+                                <button class="quantity-btn plus">+</button>
+                            </div>
+                            <button class="add-btn">Thêm vào giỏ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Item 3 -->
+                <div class="menu-item" data-id="3" data-name="Bánh Mì" data-price="25000">
+                    <img src="https://via.placeholder.com/300x180?text=Bánh+Mì" alt="Bánh Mì" class="item-image">
+                    <div class="item-details">
+                        <h3 class="item-name">Bánh Mì</h3>
+                        <div class="item-price">25,000₫</div>
+                        <div class="item-actions">
+                            <div class="quantity-control" style="display: none;">
+                                <button class="quantity-btn minus">-</button>
+                                <span class="quantity">1</span>
+                                <button class="quantity-btn plus">+</button>
+                            </div>
+                            <button class="add-btn">Thêm vào giỏ</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Item 4 -->
+                <div class="menu-item" data-id="4" data-name="Cơm Tấm" data-price="40000">
+                    <img src="https://via.placeholder.com/300x180?text=Cơm+Tấm" alt="Cơm Tấm" class="item-image">
+                    <div class="item-details">
+                        <h3 class="item-name">Cơm Tấm</h3>
+                        <div class="item-price">40,000₫</div>
+                        <div class="item-actions">
+                            <div class="quantity-control" style="display: none;">
+                                <button class="quantity-btn minus">-</button>
+                                <span class="quantity">1</span>
+                                <button class="quantity-btn plus">+</button>
+                            </div>
+                            <button class="add-btn">Thêm vào giỏ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cart-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Giỏ hàng của bạn</h3>
+                <button class="close-btn" id="close-cart">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="cart-items">
+                    <!-- Cart items will be inserted here by JavaScript -->
+                </div>
+                <div class="cart-total" id="cart-total">
+                    Tổng cộng: 0₫
+                </div>
+                <button class="checkout-btn" id="checkout-btn">
+                    Thanh toán
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Đăng nhập</h3>
+                <button class="close-btn" id="close-login">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="username" class="form-label">Tên đăng nhập</label>
+                    <input type="text" id="username" class="form-input" placeholder="Nhập tên đăng nhập">
+                </div>
+                <div class="form-group">
+                    <label for="password" class="form-label">Mật khẩu</label>
+                    <input type="password" id="password" class="form-input" placeholder="Nhập mật khẩu">
+                </div>
+                <button class="login-btn" id="login-btn">
+                    Đăng nhập
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ===== APPLICATION STATE =====
+        let cart = {};
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        let pendingAction = null;
+        let logoutTimeout;
+
+        // ===== DOM ELEMENTS =====
+        const cartBtn = document.getElementById('cart-btn');
+        const cartCount = document.getElementById('cart-count');
+        const authBtn = document.getElementById('auth-btn');
+        const openOrdersBtn = document.getElementById('open-orders');
+        const logoutOverlay = document.getElementById('logoutOverlay');
+        
+        // Modal elements
+        const cartModal = document.getElementById('cart-modal');
+        const loginModal = document.getElementById('login-modal');
+        
+        // Close buttons
+        const closeCartBtn = document.getElementById('close-cart');
+        const closeLoginBtn = document.getElementById('close-login');
+        
+        // Form elements
+        const loginBtn = document.getElementById('login-btn');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        
+        // Content containers
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalElement = document.getElementById('cart-total');
+        const toastContainer = document.getElementById('toast-container');
+
+        // ===== INITIAL LOAD =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load cart from localStorage if available
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                updateCartUI();
+            }
+            
+            // Update auth button based on login status
+            updateAuthUI();
+            
+            // Initialize menu items
+            initMenuItems();
+            
+            // Check for redirect from orders page
+            if (window.location.hash === '#cart') {
+                cartModal.classList.add('active');
+            }
+        });
+
+        // ===== EVENT LISTENERS =====
+        // Modal open/close handlers
+        cartBtn.addEventListener('click', () => {
+            cartModal.classList.add('active');
+        });
+
+        closeCartBtn.addEventListener('click', () => {
+            cartModal.classList.remove('active');
+        });
+
+        closeLoginBtn.addEventListener('click', () => {
+            loginModal.classList.remove('active');
+        });
+
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal-overlay').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+
+        // Auth button click handler
+        authBtn.addEventListener('click', () => {
+            if (isLoggedIn) {
+                logout();
+            } else {
+                loginModal.classList.add('active');
+            }
+        });
+
+        // Login form submission
+        loginBtn.addEventListener('click', () => {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (username === 'admin' && password === '123') {
+                login();
+            } else {
+                showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
+            }
+        });
+
+        // Checkout button handler
+        checkoutBtn.addEventListener('click', () => {
+            if (Object.keys(cart).length === 0) {
+                showToast('Giỏ hàng của bạn đang trống!', 'error');
+                return;
+            }
+            
+            createOrder();
+        });
+
+        // ===== CART FUNCTIONS =====
+        function initMenuItems() {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                const id = item.dataset.id;
+                const addBtn = item.querySelector('.add-btn');
+                const quantityControl = item.querySelector('.quantity-control');
+                const minusBtn = quantityControl.querySelector('.minus');
+                const plusBtn = quantityControl.querySelector('.plus');
+                const quantityDisplay = quantityControl.querySelector('.quantity');
+                
+                // Add to cart button
+                addBtn.addEventListener('click', () => {
+                    addToCart(id);
+                    updateCartUI();
+                    showToast(`Đã thêm ${item.dataset.name} vào giỏ hàng`);
+                });
+                
+                // Minus button
+                minusBtn.addEventListener('click', () => {
+                    updateCartItem(id, -1);
+                    updateCartUI();
+                });
+                
+                // Plus button
+                plusBtn.addEventListener('click', () => {
+                    updateCartItem(id, 1);
+                    updateCartUI();
+                });
+                
+                // Initialize UI based on cart state
+                if (cart[id]) {
+                    toggleQuantityControl(item, true);
+                    quantityDisplay.textContent = cart[id].quantity;
+                }
+            });
+        }
+        
+        function addToCart(id) {
+            const itemElement = document.querySelector(`.menu-item[data-id="${id}"]`);
+            
+            if (!itemElement) return;
+            
+            const name = itemElement.dataset.name;
+            const price = parseInt(itemElement.dataset.price);
+            const image = itemElement.querySelector('.item-image').src;
+            
+            if (cart[id]) {
+                cart[id].quantity += 1;
+            } else {
+                cart[id] = {
+                    name,
+                    price,
+                    quantity: 1,
+                    image
+                };
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Update the specific item's UI
+            toggleQuantityControl(itemElement, true);
+            itemElement.querySelector('.quantity').textContent = cart[id].quantity;
+        }
+        
+        function updateCartItem(id, change) {
+            if (!cart[id]) return;
+            
+            cart[id].quantity += change;
+            
+            if (cart[id].quantity <= 0) {
+                delete cart[id];
+                
+                // Update the specific item's UI
+                const itemElement = document.querySelector(`.menu-item[data-id="${id}"]`);
+                if (itemElement) {
+                    toggleQuantityControl(itemElement, false);
+                }
+            } else {
+                // Update quantity display
+                const itemElement = document.querySelector(`.menu-item[data-id="${id}"]`);
+                if (itemElement) {
+                    itemElement.querySelector('.quantity').textContent = cart[id].quantity;
+                }
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        
+        function toggleQuantityControl(itemElement, show) {
+            const addBtn = itemElement.querySelector('.add-btn');
+            const quantityControl = itemElement.querySelector('.quantity-control');
+            
+            if (show) {
+                addBtn.style.display = 'none';
+                quantityControl.style.display = 'flex';
+            } else {
+                addBtn.style.display = 'block';
+                quantityControl.style.display = 'none';
+            }
+        }
+        
+        function updateCartUI() {
+            // Update cart count
+            const totalItems = Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Update cart items list
+            cartItemsContainer.innerHTML = '';
+            
+            let totalPrice = 0;
+            
+            for (const [id, item] of Object.entries(cart)) {
+                totalPrice += item.price * item.quantity;
+                
+                const cartItemElement = document.createElement('div');
+                cartItemElement.className = 'cart-item';
+                cartItemElement.innerHTML = `
+                    <div class="cart-item-info">
+                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-price">${item.price.toLocaleString()}₫ × ${item.quantity}</div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <button class="quantity-btn minus" data-id="${id}">-</button>
+                        <button class="quantity-btn plus" data-id="${id}">+</button>
+                    </div>
+                `;
+                
+                cartItemsContainer.appendChild(cartItemElement);
+                
+                // Add event listeners to quantity buttons
+                cartItemElement.querySelector('.minus').addEventListener('click', () => {
+                    updateCartItem(id, -1);
+                    updateCartUI();
+                });
+                
+                cartItemElement.querySelector('.plus').addEventListener('click', () => {
+                    updateCartItem(id, 1);
+                    updateCartUI();
+                });
+            }
+            
+            // Update total price
+            cartTotalElement.textContent = `Tổng cộng: ${totalPrice.toLocaleString()}₫`;
+            
+            // Show empty message if cart is empty
+            if (Object.keys(cart).length === 0) {
+                cartItemsContainer.innerHTML = '<p>Giỏ hàng của bạn đang trống.</p>';
+            }
+        }
+
+        // ===== ORDER FUNCTIONS =====
+        function createOrder() {
+            if (Object.keys(cart).length === 0) return;
+            
+            const newOrder = {
+                id: Date.now(),
+                items: {...cart},
+                date: new Date().toLocaleString('vi-VN'),
+                total: calculateOrderTotal(cart),
+                status: 'pending'
+            };
+            
+            orders.unshift(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+            
+            // Clear cart
+            cart = {};
+            localStorage.removeItem('cart');
+            
+            // Update UI
+            updateCartUI();
+            document.querySelectorAll('.menu-item').forEach(item => {
+                toggleQuantityControl(item, false);
+            });
+            
+            // Close cart modal
+            cartModal.classList.remove('active');
+            
+            showToast('Đặt hàng thành công!');
+        }
+        
+        function calculateOrderTotal(orderItems) {
+            return Object.values(orderItems).reduce(
+                (total, item) => total + (item.price * item.quantity), 0
+            );
+        }
+
+        // ===== AUTH FUNCTIONS =====
+        function login() {
+            isLoggedIn = true;
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // Update UI
+            updateAuthUI();
+            
+            // Close login modal
+            loginModal.classList.remove('active');
+            
+            // Clear form
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            showToast('Đăng nhập thành công!');
+            
+            // Execute pending action if any
+            if (pendingAction === 'showOrders') {
+                window.location.href = 'orders.html';
+                pendingAction = null;
+            }
+        }
+        
+        function logout() {
+            Swal.fire({
+                title: 'Đăng xuất',
+                text: 'Bạn có chắc chắn muốn đăng xuất?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ff5e00',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đăng xuất',
+                cancelButtonText: 'Hủy bỏ',
+                backdrop: `
+                    rgba(255, 138, 0, 0.2)
+                    url("https://i.pinimg.com/originals/8b/6b/c5/8b6bc5f4a2adb5024a342a4fd12c41a6.gif")
+                    center top
+                    no-repeat
+                `
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    startLogoutProcess();
+                }
+            });
+        }
+        
+        function startLogoutProcess() {
+            // Hiển thị overlay
+            logoutOverlay.classList.add('active');
+            
+            // Thêm hiệu ứng cho nút đăng xuất
+            authBtn.innerHTML = '<div class="btn-spinner"></div> Đang xử lý...';
+            authBtn.disabled = true;
+            
+            // Giả lập quá trình đăng xuất
+            logoutTimeout = setTimeout(() => {
+                completeLogout();
+            }, 1500);
+        }
+        
+        function completeLogout() {
+            // Xóa trạng thái đăng nhập
+            isLoggedIn = false;
+            localStorage.removeItem('isLoggedIn');
+            
+            // Thêm hiệu ứng chuyển trang
+            logoutOverlay.querySelector('.logout-message').textContent = 'Đăng xuất thành công!';
+            logoutOverlay.style.background = 'rgba(255, 255, 255, 0.95)';
+            
+            // Chuyển về trang chủ sau 1 giây
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+        
+        function updateAuthUI() {
+            if (isLoggedIn) {
+                authBtn.textContent = '👤 Đăng xuất';
+                authBtn.classList.add('logout');
+                openOrdersBtn.style.display = 'block';
+            } else {
+                authBtn.textContent = '👤 Đăng nhập';
+                authBtn.classList.remove('logout');
+                openOrdersBtn.style.display = 'none';
+            }
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.textContent = message;
+            
+            toastContainer.appendChild(toast);
+            
+            // Remove toast after animation
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Hủy timeout khi trang unload
+        window.addEventListener('beforeunload', () => {
+            if (logoutTimeout) {
+                clearTimeout(logoutTimeout);
+            }
+        });
+    </script>
+</body>
+</html>

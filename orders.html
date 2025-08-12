@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Đơn Hàng - Quán Ngon Online</title>
+    <style>
+        /* ===== CSS RESET & BASE STYLES ===== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f8f8f8;
+            overflow-x: hidden;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* ===== LOADING OVERLAY ===== */
+        .logout-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .logout-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 138, 0, 0.2);
+            border-radius: 50%;
+            border-top-color: #ff8a00;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        .logout-message {
+            font-size: 1.2rem;
+            color: #ff5e00;
+            font-weight: 600;
+            animation: fadeInOut 2s infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+        
+        /* ===== HEADER STYLES ===== */
+        header {
+            background: linear-gradient(135deg, #ff8a00, #ff5e00);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .header-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo::before {
+            content: "🍜";
+            font-size: 2rem;
+        }
+        
+        /* ===== NAVIGATION STYLES ===== */
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .menu {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .menu a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .menu a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .menu a.active {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* ===== CART & AUTH BUTTONS ===== */
+        .cart-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .cart-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .cart-count {
+            background: #ff4757;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 50%;
+            font-size: 0.9rem;
+        }
+        
+        .auth-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .auth-btn:hover {
+            background: #e84141;
+        }
+        
+        /* ===== MAIN CONTENT STYLES ===== */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 30px auto;
+            min-height: 70vh;
+        }
+        
+        .page-title {
+            margin-bottom: 30px;
+            color: #333;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        
+        .page-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #ff8a00, #ff5e00);
+        }
+        
+        /* ===== ORDER HISTORY STYLES ===== */
+        .order-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-id {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        
+        .order-date {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        .order-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .order-items {
+            margin: 15px 0;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .item-name {
+            flex: 1;
+        }
+        
+        .item-quantity {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .item-price {
+            width: 120px;
+            text-align: right;
+            font-weight: 500;
+        }
+        
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .order-total {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #ff5e00;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .cancel-btn {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .reorder-btn {
+            background: #ff8a00;
+            color: white;
+        }
+        
+        .empty-orders {
+            text-align: center;
+            padding: 40px 0;
+            color: #777;
+        }
+        
+        .empty-orders img {
+            width: 100px;
+            opacity: 0.6;
+            margin-bottom: 20px;
+        }
+        
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 3000;
+        }
+        
+        .toast {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s, fadeOut 0.3s 2.7s forwards;
+        }
+        
+        .toast.error {
+            background: #ff4757;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100%); }
+        }
+        
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .main-nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .order-header {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .order-status {
+                margin-left: 0;
+                margin-top: 5px;
+                align-self: flex-start;
+            }
+            
+            .order-footer {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .order-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+        
+        /* SweetAlert2 custom styles */
+        .swal2-popup {
+            border-radius: 12px !important;
+        }
+        
+        .swal2-title {
+            color: #ff5e00 !important;
+        }
+        
+        .swal2-confirm {
+            background-color: #ff5e00 !important;
+        }
+        
+        .btn-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="logout-overlay" id="logoutOverlay">
+        <div class="spinner"></div>
+        <div class="logout-message">Đang đăng xuất...</div>
+    </div>
+
+    <!-- Header Section -->
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo" style="color: white; text-decoration: none;">Quán Ngon Online</a>
+            
+            <nav class="main-nav">
+                <div class="menu">
+                    <a href="index.html">Trang chủ</a>
+                    <a href="orders.html" class="active">Đơn hàng của tôi</a>
+                    <a href="#">Liên hệ</a>
+                </div>
+                
+                <div class="cart-btn" id="cart-btn">
+                    🛒 Giỏ hàng
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+                
+                <button class="auth-btn" id="auth-btn">
+                    👤 Đăng xuất
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h1 class="page-title">Đơn hàng của tôi</h1>
+        
+        <div class="order-list" id="order-list">
+            <!-- Orders will be loaded here by JavaScript -->
+        </div>
+    </main>
+
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ===== APPLICATION STATE =====
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let cart = JSON.parse(localStorage.getItem('cart')) || {};
+        let logoutTimeout;
+
+        // ===== DOM ELEMENTS =====
+        const orderListContainer = document.getElementById('order-list');
+        const cartCount = document.getElementById('cart-count');
+        const authBtn = document.getElementById('auth-btn');
+        const cartBtn = document.getElementById('cart-btn');
+        const logoutOverlay = document.getElementById('logoutOverlay');
+
+        // ===== INITIAL LOAD =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update cart count
+            updateCartCount();
+            
+            // Check login status
+            checkLoginStatus();
+            
+            // Load orders
+            renderOrders();
+        });
+
+        // ===== EVENT LISTENERS =====
+        authBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showLogoutConfirmation();
+        });
+
+        cartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.location.href = 'index.html#cart';
+        });
+
+        // ===== LOGOUT FUNCTIONS =====
+        function showLogoutConfirmation() {
+            Swal.fire({
+                title: 'Đăng xuất',
+                text: 'Bạn có chắc chắn muốn đăng xuất?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#ff5e00',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Đăng xuất',
+                cancelButtonText: 'Hủy bỏ',
+                backdrop: `
+                    rgba(255, 138, 0, 0.2)
+                    url("https://i.pinimg.com/originals/8b/6b/c5/8b6bc5f4a2adb5024a342a4fd12c41a6.gif")
+                    center top
+                    no-repeat
+                `
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    startLogoutProcess();
+                }
+            });
+        }
+
+        function startLogoutProcess() {
+            // Hiển thị overlay
+            logoutOverlay.classList.add('active');
+            
+            // Thêm hiệu ứng cho nút đăng xuất
+            authBtn.innerHTML = '<div class="btn-spinner"></div> Đang xử lý...';
+            authBtn.disabled = true;
+            
+            // Giả lập quá trình đăng xuất
+            logoutTimeout = setTimeout(() => {
+                completeLogout();
+            }, 1500);
+        }
+
+        function completeLogout() {
+            // Xóa trạng thái đăng nhập
+            localStorage.removeItem('isLoggedIn');
+            
+            // Thêm hiệu ứng chuyển trang
+            logoutOverlay.querySelector('.logout-message').textContent = 'Đăng xuất thành công!';
+            logoutOverlay.style.background = 'rgba(255, 255, 255, 0.95)';
+            
+            // Chuyển về trang chủ sau 1 giây
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        }
+
+        // ===== ORDER FUNCTIONS =====
+        function renderOrders() {
+            orderListContainer.innerHTML = '';
+            
+            if (orders.length === 0) {
+                orderListContainer.innerHTML = `
+                    <div class="empty-orders">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4555/4555971.png" alt="No orders">
+                        <h3>Bạn chưa có đơn hàng nào</h3>
+                        <p>Hãy đặt món ngay để thưởng thức ẩm thực tuyệt vời!</p>
+                        <a href="index.html" style="display: inline-block; margin-top: 15px; 
+                           padding: 10px 20px; background: #ff8a00; color: white; 
+                           text-decoration: none; border-radius: 4px;">Đặt món ngay</a>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort orders by date (newest first)
+            orders.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            orders.forEach(order => {
+                const orderElement = document.createElement('div');
+                orderElement.className = 'order-card';
+                
+                // Generate items HTML
+                let itemsHTML = '';
+                for (const [id, item] of Object.entries(order.items)) {
+                    itemsHTML += `
+                        <div class="order-item">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-quantity">x ${item.quantity}</div>
+                            <div class="item-price">${(item.price * item.quantity).toLocaleString()}₫</div>
+                        </div>
+                    `;
+                }
+                
+                // Determine order status
+                let statusClass = 'status-pending';
+                let statusText = 'Đang xử lý';
+                
+                if (order.status === 'completed') {
+                    statusClass = 'status-completed';
+                    statusText = 'Hoàn thành';
+                } else if (order.status === 'cancelled') {
+                    statusClass = 'status-cancelled';
+                    statusText = 'Đã hủy';
+                }
+                
+                orderElement.innerHTML = `
+                    <div class="order-header">
+                        <div>
+                            <span class="order-id">Đơn hàng #${order.id}</span>
+                            <span class="order-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="order-date">${order.date}</div>
+                    </div>
+                    <div class="order-items">
+                        ${itemsHTML}
+                    </div>
+                    <div class="order-footer">
+                        <div class="order-total">Tổng: ${order.total.toLocaleString()}₫</div>
+                        <div class="order-actions">
+                            ${order.status !== 'cancelled' && order.status !== 'completed' ? 
+                              `<button class="action-btn cancel-btn" data-id="${order.id}">Hủy đơn</button>` : ''}
+                            <button class="action-btn reorder-btn" data-id="${order.id}">Đặt lại</button>
+                        </div>
+                    </div>
+                `;
+                
+                orderListContainer.appendChild(orderElement);
+                
+                // Add event listeners to action buttons
+                const cancelBtn = orderElement.querySelector('.cancel-btn');
+                const reorderBtn = orderElement.querySelector('.reorder-btn');
+                
+                if (cancelBtn) {
+                    cancelBtn.addEventListener('click', () => cancelOrder(order.id));
+                }
+                
+                if (reorderBtn) {
+                    reorderBtn.addEventListener('click', () => reorderItems(order.items));
+                }
+            });
+        }
+        
+        function cancelOrder(orderId) {
+            if (!confirm('Bạn có chắc chắn muốn hủy đơn hàng này?')) return;
+            
+            const orderIndex = orders.findIndex(order => order.id === orderId);
+            if (orderIndex !== -1) {
+                orders[orderIndex].status = 'cancelled';
+                localStorage.setItem('orders', JSON.stringify(orders));
+                renderOrders();
+                
+                // Show notification
+                showToast('Đã hủy đơn hàng thành công!');
+            }
+        }
+        
+        function reorderItems(items) {
+            // Clear current cart
+            cart = {};
+            
+            // Add all items from order to cart
+            for (const [id, item] of Object.entries(items)) {
+                cart[id] = {...item};
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Redirect to home page with cart open
+            window.location.href = 'index.html#cart';
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function updateCartCount() {
+            const totalItems = Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+        
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            if (!isLoggedIn) {
+                // Thêm hiệu ứng khi chưa đăng nhập
+                document.body.style.opacity = '0';
+                setTimeout(() => {
+                    window.location.href = 'index.html?redirect=orders';
+                }, 300);
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.textContent = message;
+            
+            // Tạo container nếu chưa có
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            
+            container.appendChild(toast);
+            
+            // Remove toast after animation
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Hủy timeout khi trang unload
+        window.addEventListener('beforeunload', () => {
+            if (logoutTimeout) {
+                clearTimeout(logoutTimeout);
+            }
+        });
+    </script>
+</body>
+</html>
